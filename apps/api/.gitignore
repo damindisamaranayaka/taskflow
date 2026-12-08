@@ -1,0 +1,26 @@
+# dependencies and build output
+/node_modules
+/dist
+/build
+
+# environment variables
+.env
+.env.*
+!.env.example
+
+# generated Prisma client
+/src/generated
+
+# logs
+*.log
+npm-debug.log*
+
+# OS / IDE
+.DS_Store
+.idea
+
+# AI tool files
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
