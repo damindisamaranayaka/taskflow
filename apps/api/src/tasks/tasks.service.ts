@@ -1,8 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto';
+import { QueryTasksDto } from './dto/query-tasks.dto';
 
 @Injectable()
 export class TasksService {
@@ -17,11 +19,43 @@ export class TasksService {
     });
   }
 
-    findAll() {
-    return this.prisma.task.findMany({
-      orderBy: { createdAt: 'desc' },
-    });
-  }
+async findAll(query: QueryTasksDto) {
+  const {
+    status,
+    priority,
+    search,
+    sortBy = 'createdAt',
+    order = 'desc',
+    page = 1,
+    limit = 10,
+  } = query;
+
+  const where: Prisma.TaskWhereInput = {
+    ...(status && { status }),
+    ...(priority && { priority }),
+    ...(search && {
+      OR: [
+        { title: { contains: search, mode: 'insensitive' } },
+        { description: { contains: search, mode: 'insensitive' } },
+      ],
+    }),
+  };
+
+  const [data, total] = await this.prisma.$transaction([
+    this.prisma.task.findMany({
+      where,
+      orderBy: { [sortBy]: order },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    this.prisma.task.count({ where }),
+  ]);
+
+  return {
+    data,
+    meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+  };
+}
 
   async findOne(id: string) {
     const task = await this.prisma.task.findUnique({ where: { id } });

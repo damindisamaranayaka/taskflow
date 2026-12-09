@@ -8,11 +8,13 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { TasksService } from './tasks.service';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto';
+import { QueryTasksDto } from './dto/query-tasks.dto';
 
 @Controller('tasks')
 export class TasksController {
@@ -23,10 +25,11 @@ export class TasksController {
     return this.tasksService.create(dto);
   }
 
-    @Get()
-  findAll() {
-    return this.tasksService.findAll();
-  }
+
+  @Get()
+findAll(@Query() query: QueryTasksDto) {
+  return this.tasksService.findAll(query);
+}
 
   @Get(':id')
   findOne(@Param('id', ParseUUIDPipe) id: string) {
