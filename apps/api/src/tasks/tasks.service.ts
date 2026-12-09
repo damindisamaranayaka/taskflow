@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTaskDto } from './dto/create-task.dto';
-
+import { UpdateTaskDto } from './dto/update-task.dto';
 
 @Injectable()
 export class TasksService {
@@ -28,6 +28,22 @@ export class TasksService {
       throw new NotFoundException(`Task with id ${id} not found`);
     }
     return task;
+  }
+
+    async update(id: string, dto: UpdateTaskDto) {
+    await this.findOne(id);
+    return this.prisma.task.update({
+      where: { id },
+      data: {
+        ...dto,
+        dueDate: dto.dueDate ? new Date(dto.dueDate) : undefined,
+      },
+    });
+  }
+
+  async remove(id: string) {
+    await this.findOne(id);
+    await this.prisma.task.delete({ where: { id } });
   }
 }
 
