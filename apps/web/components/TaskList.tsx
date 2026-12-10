@@ -9,6 +9,8 @@ interface Props {
   hasFilters: boolean;
 }
 
+const panel = 'overflow-hidden rounded-xl border border-line bg-panel';
+
 export default function TaskList({
   tasks,
   isLoading,
@@ -18,12 +20,19 @@ export default function TaskList({
 }: Props) {
   if (isLoading) {
     return (
-      <ul className="space-y-3" aria-busy="true">
+      <ul
+        className={`${panel} divide-y divide-line`}
+        aria-busy="true"
+        aria-label="Loading tasks"
+      >
         {Array.from({ length: 4 }).map((_, i) => (
-          <li
-            key={i}
-            className="h-24 animate-pulse rounded-lg border border-line bg-card"
-          />
+          <li key={i} className="flex gap-4 px-5 py-4 motion-safe:animate-pulse">
+            <div className="h-5 w-5 shrink-0 rounded-full bg-line" />
+            <div className="flex-1 space-y-2.5">
+              <div className="h-4 w-2/5 rounded bg-line" />
+              <div className="h-3 w-3/5 rounded bg-line/70" />
+            </div>
+          </li>
         ))}
       </ul>
     );
@@ -31,15 +40,16 @@ export default function TaskList({
 
   if (error) {
     return (
-      <div
-        role="alert"
-        className="rounded-lg border border-high/30 bg-high/5 p-6 text-center"
-      >
-        <p className="font-medium text-high">Could not load tasks</p>
-        <p className="mt-1 text-sm text-muted">{error.message}</p>
+      <div role="alert" className={`${panel} px-6 py-12 text-center`}>
+        <p className="font-display text-lg font-semibold">
+          Tasks could not be loaded
+        </p>
+        <p className="mx-auto mt-1 max-w-sm text-sm text-muted">
+          {error.message}
+        </p>
         <button
           onClick={onRetry}
-          className="mt-4 rounded-md border border-line bg-card px-4 py-2 text-sm font-medium hover:bg-paper"
+          className="mt-5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent/90"
         >
           Try again
         </button>
@@ -49,21 +59,21 @@ export default function TaskList({
 
   if (!tasks || tasks.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-line p-10 text-center">
-        <p className="font-medium">
-          {hasFilters ? 'No tasks match your filters' : 'No tasks yet'}
+      <div className={`${panel} px-6 py-14 text-center`}>
+        <p className="font-display text-lg font-semibold">
+          {hasFilters ? 'No tasks match' : 'Nothing on your list yet'}
         </p>
         <p className="mt-1 text-sm text-muted">
           {hasFilters
-            ? 'Try changing or clearing the filters.'
-            : 'Tasks you create will appear here.'}
+            ? 'Try a different search, or clear the filters.'
+            : 'Tasks you add will show up here.'}
         </p>
       </div>
     );
   }
 
   return (
-    <ul className="space-y-3">
+    <ul className={`${panel} divide-y divide-line`}>
       {tasks.map((task) => (
         <TaskCard key={task.id} task={task} />
       ))}

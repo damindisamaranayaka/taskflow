@@ -1,12 +1,6 @@
-import type { Task, TaskPriority } from '@/types/task';
+import type { Task } from '@/types/task';
 import PriorityBadge from './PriorityBadge';
-import StatusBadge from './StatusBadge';
-
-const BORDER: Record<TaskPriority, string> = {
-  LOW: 'border-l-low',
-  MEDIUM: 'border-l-medium',
-  HIGH: 'border-l-high',
-};
+import StatusIcon from './StatusIcon';
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-GB', {
@@ -29,29 +23,46 @@ export default function TaskCard({ task }: { task: Task }) {
   const overdue =
     !!task.dueDate && !done && task.dueDate.slice(0, 10) < todayLocal();
 
+  const due = task.dueDate ? (
+    overdue ? (
+      <span className="rounded bg-high/10 px-1.5 py-0.5 font-medium text-high">
+        Was due {formatDate(task.dueDate)}
+      </span>
+    ) : (
+      <span className="text-muted">Due {formatDate(task.dueDate)}</span>
+    )
+  ) : null;
+
   return (
-    <li
-      className={`rounded-lg border border-l-4 border-line bg-card p-4 ${BORDER[task.priority]}`}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <h2 className={`font-medium ${done ? 'text-muted line-through' : ''}`}>
-          {task.title}
-        </h2>
-        <StatusBadge status={task.status} />
+    <li className="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-canvas/60 sm:gap-4 sm:px-5">
+      <div className="pt-0.5">
+        <StatusIcon status={task.status} />
       </div>
 
-      {task.description && (
-        <p className="mt-1 line-clamp-2 text-sm text-muted">{task.description}</p>
-      )}
+      <div className="min-w-0 flex-1">
+        <h2
+          className={`font-semibold leading-snug ${
+            done ? 'text-muted line-through decoration-muted/50' : ''
+          }`}
+        >
+          {task.title}
+        </h2>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-        <PriorityBadge priority={task.priority} />
-        {task.dueDate && (
-          <span className={overdue ? 'font-medium text-high' : 'text-muted'}>
-            {overdue ? 'Overdue · ' : 'Due '}
-            {formatDate(task.dueDate)}
-          </span>
+        {task.description && (
+          <p className="mt-0.5 line-clamp-2 text-sm text-muted">
+            {task.description}
+          </p>
         )}
+
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:hidden">
+          <PriorityBadge priority={task.priority} />
+          {due}
+        </div>
+      </div>
+
+      <div className="hidden shrink-0 flex-col items-end gap-1.5 pt-0.5 text-xs sm:flex">
+        <PriorityBadge priority={task.priority} />
+        {due}
       </div>
     </li>
   );

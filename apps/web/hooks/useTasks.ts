@@ -3,6 +3,7 @@
 import {
   keepPreviousData,
   useMutation,
+  useQueries,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
@@ -23,6 +24,29 @@ export function useTask(id: string) {
     queryKey: ['task', id],
     queryFn: () => tasksApi.get(id),
   });
+}
+
+const STATUSES: TaskStatus[] = ['PENDING', 'IN_PROGRESS', 'COMPLETED'];
+
+export function useTaskCounts() {
+  const results = useQueries({
+    queries: STATUSES.map((status) => ({
+      queryKey: ['tasks', { status, limit: 1 }],
+      queryFn: () => tasksApi.list({ status, limit: 1 }),
+    })),
+  });
+
+  const counts: Partial<Record<TaskStatus, number>> = {};
+  STATUSES.forEach((status, i) => {
+    counts[status] = results[i].data?.meta.total;
+  });
+
+  const loaded = results.every((r) => r.data);
+  const total = loaded
+    ? STATUSES.reduce((sum, s) => sum + (counts[s] ?? 0), 0)
+    : undefined;
+
+  return { counts, total };
 }
 
 function useTaskMutation<TVars, TResult>(

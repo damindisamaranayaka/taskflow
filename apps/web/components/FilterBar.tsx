@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { PRIORITY_LABEL, STATUS_LABEL } from '@/lib/constants';
-import type { TaskFilters, TaskPriority, TaskStatus } from '@/types/task';
+import { PRIORITY_LABEL } from '@/lib/constants';
+import type { TaskFilters, TaskPriority } from '@/types/task';
 
 interface Props {
   filters: TaskFilters;
@@ -19,7 +19,7 @@ const SORT_OPTIONS = [
 ];
 
 const field =
-  'w-full rounded-md border border-line bg-card px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20';
+  'w-full rounded-lg border border-line bg-panel px-3 py-2.5 text-sm outline-none transition-shadow placeholder:text-muted focus:border-accent focus:ring-4 focus:ring-accent/15';
 
 export default function FilterBar({ filters, onChange }: Props) {
   const [search, setSearch] = useState(filters.search ?? '');
@@ -33,90 +33,82 @@ export default function FilterBar({ filters, onChange }: Props) {
     return () => clearTimeout(timer);
   }, [search, filters.search, onChange]);
 
-  const hasFilters = Boolean(filters.status || filters.priority || filters.search);
+  const hasFilters = Boolean(filters.priority || filters.search);
 
   return (
-    <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <input
-        type="search"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder="Search tasks"
-        aria-label="Search tasks"
-        className={`${field} sm:col-span-2 lg:col-span-1`}
-      />
+    <div className="mb-4">
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="relative flex-1">
+          <svg
+            viewBox="0 0 20 20"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="9" cy="9" r="5.5" />
+            <path d="M13.5 13.5L17 17" />
+          </svg>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by title or description"
+            aria-label="Search tasks"
+            className={`${field} pl-9`}
+          />
+        </div>
 
-      <select
-        value={filters.status ?? ''}
-        onChange={(e) =>
-          onChange({
-            status: (e.target.value || undefined) as TaskStatus | undefined,
-            page: 1,
-          })
-        }
-        aria-label="Filter by status"
-        className={field}
-      >
-        <option value="">All statuses</option>
-        {Object.entries(STATUS_LABEL).map(([value, label]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </select>
+        <select
+          value={filters.priority ?? ''}
+          onChange={(e) =>
+            onChange({
+              priority: (e.target.value || undefined) as TaskPriority | undefined,
+              page: 1,
+            })
+          }
+          aria-label="Filter by priority"
+          className={`${field} sm:w-44`}
+        >
+          <option value="">All priorities</option>
+          {Object.entries(PRIORITY_LABEL).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
 
-      <select
-        value={filters.priority ?? ''}
-        onChange={(e) =>
-          onChange({
-            priority: (e.target.value || undefined) as TaskPriority | undefined,
-            page: 1,
-          })
-        }
-        aria-label="Filter by priority"
-        className={field}
-      >
-        <option value="">All priorities</option>
-        {Object.entries(PRIORITY_LABEL).map(([value, label]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </select>
-
-      <select
-        value={`${filters.sortBy ?? 'createdAt'}:${filters.order ?? 'desc'}`}
-        onChange={(e) => {
-          const [sortBy, order] = e.target.value.split(':') as [
-            NonNullable<TaskFilters['sortBy']>,
-            NonNullable<TaskFilters['order']>,
-          ];
-          onChange({ sortBy, order, page: 1 });
-        }}
-        aria-label="Sort tasks"
-        className={field}
-      >
-        {SORT_OPTIONS.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
+        <select
+          value={`${filters.sortBy ?? 'createdAt'}:${filters.order ?? 'desc'}`}
+          onChange={(e) => {
+            const [sortBy, order] = e.target.value.split(':') as [
+              NonNullable<TaskFilters['sortBy']>,
+              NonNullable<TaskFilters['order']>,
+            ];
+            onChange({ sortBy, order, page: 1 });
+          }}
+          aria-label="Sort tasks"
+          className={`${field} sm:w-52`}
+        >
+          {SORT_OPTIONS.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </div>
 
       {hasFilters && (
         <button
           onClick={() => {
             setSearch('');
-            onChange({
-              status: undefined,
-              priority: undefined,
-              search: undefined,
-              page: 1,
-            });
+            onChange({ priority: undefined, search: undefined, page: 1 });
           }}
-          className="justify-self-start text-sm font-medium text-accent underline-offset-2 hover:underline"
+          className="mt-3 text-sm font-semibold text-accent underline-offset-2 hover:underline"
         >
-          Clear filters
+          Clear search and priority
         </button>
       )}
     </div>
