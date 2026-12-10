@@ -1,69 +1,175 @@
-import Image from "next/image";
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import ConfirmDialog from '@/components/ConfirmDialog';
+import FilterBar from '@/components/FilterBar';
+import Modal from '@/components/Modal';
+import Pagination from '@/components/Pagination';
+import StatusTabs from '@/components/StatusTabs';
+import TaskForm from '@/components/TaskForm';
+import TaskList from '@/components/TaskList';
+import {
+  useCreateTask,
+  useDeleteTask,
+  useTaskCounts,
+  useTasks,
+  useUpdateTask,
+  useUpdateTaskStatus,
+} from '@/hooks/useTasks';
+import type { Task, TaskFilters, TaskInput } from '@/types/task';
+
+const DEFAULT_FILTERS: TaskFilters = {
+  page: 1,
+  limit: 8,
+  sortBy: 'createdAt',
+  order: 'desc',
+};
 
 export default function Home() {
+  const [filters, setFilters] = useState<TaskFilters>(DEFAULT_FILTERS);
+  const [editing, setEditing] = useState<Task | 'new' | null>(null);
+  const [deleting, setDeleting] = useState<Task | null>(null);
+
+  const { data, isLoading, error, refetch } = useTasks(filters);
+  const { counts, total } = useTaskCounts();
+  const createTask = useCreateTask();
+  const updateTask = useUpdateTask();
+  const updateStatus = useUpdateTaskStatus();
+  const deleteTask = useDeleteTask();
+
+  const update = useCallback(
+    (patch: Partial<TaskFilters>) =>
+      setFilters((prev) => ({ ...prev, ...patch })),
+    [],
+  );
+
+  // After deleting the last task on a page, go back one page.
+  useEffect(() => {
+    const page = filters.page ?? 1;
+    if (data && data.data.length === 0 && page > 1) {
+      update({ page: page - 1 });
+    }
+  }, [data, filters.page, update]);
+
+  const editingTask = editing && editing !== 'new' ? editing : undefined;
+  const closeForm = () => setEditing(null);
+
+  const handleSubmit = (input: TaskInput) => {
+    if (editingTask) {
+      updateTask.mutate({ id: editingTask.id, input }, { onSuccess: closeForm });
+    } else {
+      createTask.mutate(input, { onSuccess: closeForm });
+    }
+  };
+
+  const handleToggle = (task: Task) =>
+    updateStatus.mutate({
+      id: task.id,
+      status: task.status === 'COMPLETED' ? 'PENDING' : 'COMPLETED',
+    });
+
+  const handleDelete = () => {
+    if (!deleting) return;
+    deleteTask.mutate(deleting.id, { onSuccess: () => setDeleting(null) });
+  };
+
+  const hasFilters = Boolean(filters.status || filters.priority || filters.search);
+  const completed = counts.COMPLETED ?? 0;
+  const percent = total ? Math.round((completed / total) * 100) : 0;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <>
+      <header className="bg-ink text-white">
+        <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 pb-16 pt-10 sm:flex-row sm:items-end sm:justify-between sm:px-6 sm:pb-20 sm:pt-12">
+          <div>
+            <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
+              TaskFlow
+            </h1>
+            <p className="mt-2 text-white/70">Everything you need to get done.</p>
+            <button
+              onClick={() => setEditing('new')}
+              className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
+            >
+              <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M10 4v12M4 10h12" />
+              </svg>
+              New task
+            </button>
+          </div>
+
+          {total !== undefined && (
+            <div className="w-full sm:w-64">
+              <p className="flex items-baseline justify-between text-sm">
+                <span className="text-white/70">Completed</span>
+                <span className="font-semibold tabular-nums">
+                  {completed} of {total}
+                </span>
+              </p>
+              <div
+                role="progressbar"
+                aria-label="Completed tasks"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={percent}
+                className="mt-2 h-2 overflow-hidden rounded-full bg-white/15"
+              >
+                <div
+                  className="h-full rounded-full bg-done transition-[width] duration-500"
+                  style={{ width: `${percent}%` }}
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      </header>
+
+      <main className="mx-auto -mt-10 w-full max-w-4xl px-4 pb-14 sm:px-6">
+        <section className="mb-5 rounded-xl border border-line bg-panel px-4 pt-1 sm:px-5">
+          <StatusTabs
+            active={filters.status}
+            counts={counts}
+            total={total}
+            onSelect={(status) => update({ status, page: 1 })}
+          />
+          <FilterBar filters={filters} onChange={update} />
+        </section>
+
+        <TaskList
+          tasks={data?.data}
+          isLoading={isLoading}
+          error={error}
+          hasFilters={hasFilters}
+          onRetry={() => refetch()}
+          onCreate={() => setEditing('new')}
+          onToggle={handleToggle}
+          onEdit={setEditing}
+          onDelete={setDeleting}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+
+        {data && (
+          <Pagination meta={data.meta} onPageChange={(page) => update({ page })} />
+        )}
       </main>
-    </div>
+
+      <Modal
+        open={editing !== null}
+        onClose={closeForm}
+        title={editingTask ? 'Edit task' : 'New task'}
+      >
+        <TaskForm
+          task={editingTask}
+          isSaving={createTask.isPending || updateTask.isPending}
+          onSubmit={handleSubmit}
+          onCancel={closeForm}
+        />
+      </Modal>
+
+      <ConfirmDialog
+        task={deleting}
+        isDeleting={deleteTask.isPending}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleting(null)}
+      />
+    </>
   );
 }

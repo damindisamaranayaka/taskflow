@@ -71,7 +71,12 @@ async findAll(query: QueryTasksDto) {
       where: { id },
       data: {
         ...dto,
-        dueDate: dto.dueDate ? new Date(dto.dueDate) : undefined,
+      dueDate:
+      dto.dueDate === null
+        ? null
+         : dto.dueDate
+        ? new Date(dto.dueDate)
+         : undefined,
       },
     });
   }
