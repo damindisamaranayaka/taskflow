@@ -5,8 +5,12 @@ interface Props {
   tasks?: Task[];
   isLoading: boolean;
   error: Error | null;
-  onRetry: () => void;
   hasFilters: boolean;
+  onRetry: () => void;
+  onCreate: () => void;
+  onToggle: (task: Task) => void;
+  onEdit: (task: Task) => void;
+  onDelete: (task: Task) => void;
 }
 
 const panel = 'overflow-hidden rounded-xl border border-line bg-panel';
@@ -15,8 +19,12 @@ export default function TaskList({
   tasks,
   isLoading,
   error,
-  onRetry,
   hasFilters,
+  onRetry,
+  onCreate,
+  onToggle,
+  onEdit,
+  onDelete,
 }: Props) {
   if (isLoading) {
     return (
@@ -44,12 +52,10 @@ export default function TaskList({
         <p className="font-display text-lg font-semibold">
           Tasks could not be loaded
         </p>
-        <p className="mx-auto mt-1 max-w-sm text-sm text-muted">
-          {error.message}
-        </p>
+        <p className="mx-auto mt-1 max-w-sm text-sm text-muted">{error.message}</p>
         <button
           onClick={onRetry}
-          className="mt-5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent/90"
+          className="mt-5 cursor-pointer rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent/90"
         >
           Try again
         </button>
@@ -66,8 +72,16 @@ export default function TaskList({
         <p className="mt-1 text-sm text-muted">
           {hasFilters
             ? 'Try a different search, or clear the filters.'
-            : 'Tasks you add will show up here.'}
+            : 'Add your first task to get started.'}
         </p>
+        {!hasFilters && (
+          <button
+            onClick={onCreate}
+            className="mt-5 cursor-pointer rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent/90"
+          >
+            New task
+          </button>
+        )}
       </div>
     );
   }
@@ -75,7 +89,13 @@ export default function TaskList({
   return (
     <ul className={`${panel} divide-y divide-line`}>
       {tasks.map((task) => (
-        <TaskCard key={task.id} task={task} />
+        <TaskCard
+          key={task.id}
+          task={task}
+          onToggle={onToggle}
+          onEdit={onEdit}
+          onDelete={onDelete}
+        />
       ))}
     </ul>
   );

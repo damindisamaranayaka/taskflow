@@ -14,10 +14,10 @@ export interface Task {
 
 export interface TaskInput {
   title: string;
-  description?: string;
+  description?: string | null;
   status?: TaskStatus;
   priority?: TaskPriority;
-  dueDate?: string;
+  dueDate?: string | null;
 }
 
 export interface TaskFilters {

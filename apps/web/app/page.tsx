@@ -1,12 +1,22 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import ConfirmDialog from '@/components/ConfirmDialog';
 import FilterBar from '@/components/FilterBar';
+import Modal from '@/components/Modal';
 import Pagination from '@/components/Pagination';
 import StatusTabs from '@/components/StatusTabs';
+import TaskForm from '@/components/TaskForm';
 import TaskList from '@/components/TaskList';
-import { useTaskCounts, useTasks } from '@/hooks/useTasks';
-import type { TaskFilters } from '@/types/task';
+import {
+  useCreateTask,
+  useDeleteTask,
+  useTaskCounts,
+  useTasks,
+  useUpdateTask,
+  useUpdateTaskStatus,
+} from '@/hooks/useTasks';
+import type { Task, TaskFilters, TaskInput } from '@/types/task';
 
 const DEFAULT_FILTERS: TaskFilters = {
   page: 1,
@@ -17,14 +27,51 @@ const DEFAULT_FILTERS: TaskFilters = {
 
 export default function Home() {
   const [filters, setFilters] = useState<TaskFilters>(DEFAULT_FILTERS);
+  const [editing, setEditing] = useState<Task | 'new' | null>(null);
+  const [deleting, setDeleting] = useState<Task | null>(null);
+
   const { data, isLoading, error, refetch } = useTasks(filters);
   const { counts, total } = useTaskCounts();
+  const createTask = useCreateTask();
+  const updateTask = useUpdateTask();
+  const updateStatus = useUpdateTaskStatus();
+  const deleteTask = useDeleteTask();
 
   const update = useCallback(
     (patch: Partial<TaskFilters>) =>
       setFilters((prev) => ({ ...prev, ...patch })),
     [],
   );
+
+  // After deleting the last task on a page, go back one page.
+  useEffect(() => {
+    const page = filters.page ?? 1;
+    if (data && data.data.length === 0 && page > 1) {
+      update({ page: page - 1 });
+    }
+  }, [data, filters.page, update]);
+
+  const editingTask = editing && editing !== 'new' ? editing : undefined;
+  const closeForm = () => setEditing(null);
+
+  const handleSubmit = (input: TaskInput) => {
+    if (editingTask) {
+      updateTask.mutate({ id: editingTask.id, input }, { onSuccess: closeForm });
+    } else {
+      createTask.mutate(input, { onSuccess: closeForm });
+    }
+  };
+
+  const handleToggle = (task: Task) =>
+    updateStatus.mutate({
+      id: task.id,
+      status: task.status === 'COMPLETED' ? 'PENDING' : 'COMPLETED',
+    });
+
+  const handleDelete = () => {
+    if (!deleting) return;
+    deleteTask.mutate(deleting.id, { onSuccess: () => setDeleting(null) });
+  };
 
   const hasFilters = Boolean(filters.status || filters.priority || filters.search);
   const completed = counts.COMPLETED ?? 0;
@@ -39,6 +86,15 @@ export default function Home() {
               TaskFlow
             </h1>
             <p className="mt-2 text-white/70">Everything you need to get done.</p>
+            <button
+              onClick={() => setEditing('new')}
+              className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
+            >
+              <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M10 4v12M4 10h12" />
+              </svg>
+              New task
+            </button>
           </div>
 
           {total !== undefined && (
@@ -82,14 +138,38 @@ export default function Home() {
           tasks={data?.data}
           isLoading={isLoading}
           error={error}
-          onRetry={() => refetch()}
           hasFilters={hasFilters}
+          onRetry={() => refetch()}
+          onCreate={() => setEditing('new')}
+          onToggle={handleToggle}
+          onEdit={setEditing}
+          onDelete={setDeleting}
         />
 
         {data && (
           <Pagination meta={data.meta} onPageChange={(page) => update({ page })} />
         )}
       </main>
+
+      <Modal
+        open={editing !== null}
+        onClose={closeForm}
+        title={editingTask ? 'Edit task' : 'New task'}
+      >
+        <TaskForm
+          task={editingTask}
+          isSaving={createTask.isPending || updateTask.isPending}
+          onSubmit={handleSubmit}
+          onCancel={closeForm}
+        />
+      </Modal>
+
+      <ConfirmDialog
+        task={deleting}
+        isDeleting={deleteTask.isPending}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleting(null)}
+      />
     </>
   );
 }

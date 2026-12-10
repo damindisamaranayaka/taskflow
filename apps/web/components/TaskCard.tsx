@@ -2,6 +2,13 @@ import type { Task } from '@/types/task';
 import PriorityBadge from './PriorityBadge';
 import StatusIcon from './StatusIcon';
 
+interface Props {
+  task: Task;
+  onToggle: (task: Task) => void;
+  onEdit: (task: Task) => void;
+  onDelete: (task: Task) => void;
+}
+
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-GB', {
     day: 'numeric',
@@ -18,7 +25,10 @@ function todayLocal() {
   return `${d.getFullYear()}-${m}-${day}`;
 }
 
-export default function TaskCard({ task }: { task: Task }) {
+const iconBtn =
+  'cursor-pointer rounded-md p-1.5 text-muted transition-colors hover:bg-canvas hover:text-ink';
+
+export default function TaskCard({ task, onToggle, onEdit, onDelete }: Props) {
   const done = task.status === 'COMPLETED';
   const overdue =
     !!task.dueDate && !done && task.dueDate.slice(0, 10) < todayLocal();
@@ -34,10 +44,19 @@ export default function TaskCard({ task }: { task: Task }) {
   ) : null;
 
   return (
-    <li className="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-canvas/60 sm:gap-4 sm:px-5">
-      <div className="pt-0.5">
+    <li className="group flex items-start gap-3 px-4 py-4 transition-colors hover:bg-canvas/60 sm:gap-4 sm:px-5">
+      <button
+        type="button"
+        onClick={() => onToggle(task)}
+        aria-label={
+          done
+            ? `Mark "${task.title}" as pending`
+            : `Mark "${task.title}" as completed`
+        }
+        className="mt-0.5 cursor-pointer rounded-full transition-transform hover:scale-110"
+      >
         <StatusIcon status={task.status} />
-      </div>
+      </button>
 
       <div className="min-w-0 flex-1">
         <h2
@@ -63,6 +82,29 @@ export default function TaskCard({ task }: { task: Task }) {
       <div className="hidden shrink-0 flex-col items-end gap-1.5 pt-0.5 text-xs sm:flex">
         <PriorityBadge priority={task.priority} />
         {due}
+      </div>
+
+      <div className="flex shrink-0 gap-0.5 sm:opacity-0 sm:transition-opacity sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+        <button
+          type="button"
+          onClick={() => onEdit(task)}
+          aria-label={`Edit "${task.title}"`}
+          className={iconBtn}
+        >
+          <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M13.5 3.5l3 3L7 16H4v-3z" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          onClick={() => onDelete(task)}
+          aria-label={`Delete "${task.title}"`}
+          className={`${iconBtn} hover:text-high`}
+        >
+          <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10" />
+          </svg>
+        </button>
       </div>
     </li>
   );
