@@ -1,6 +1,7 @@
 import type { Task } from '@/types/task';
 import PriorityBadge from './PriorityBadge';
 import StatusIcon from './StatusIcon';
+import Link from 'next/link';
 
 interface Props {
   task: Task;
@@ -60,11 +61,13 @@ export default function TaskCard({ task, onToggle, onEdit, onDelete }: Props) {
 
       <div className="min-w-0 flex-1">
         <h2
-          className={`font-semibold leading-snug ${
+           className={`font-semibold leading-snug ${
             done ? 'text-muted line-through decoration-muted/50' : ''
-          }`}
-        >
-          {task.title}
+           }`}
+          >
+           <Link href={`/tasks/${task.id}`} className="hover:text-accent hover:underline">
+            {task.title}
+          </Link>
         </h2>
 
         {task.description && (
