@@ -6,6 +6,14 @@ import type {
   TasksResponse,
 } from '@/types/task';
 
+import { tokenStorage } from '@/lib/auth-storage';
+import type {
+  AuthResponse,
+  AuthUser,
+  LoginInput,
+  RegisterInput,
+} from '@/types/auth';
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export class ApiError extends Error {
@@ -17,20 +25,26 @@ export class ApiError extends Error {
   }
 }
 
+export const UNAUTHORIZED_EVENT = 'auth:unauthorized';
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = tokenStorage.get();
+  const headers: Record<string, string> = {};
+  if (options.body) headers['Content-Type'] = 'application/json';
+  if (token) headers.Authorization = `Bearer ${token}`;
+
   let res: Response;
   try {
-    res = await fetch(`${API_URL}${path}`, {
-      ...options,
-      headers: options.body
-        ? { 'Content-Type': 'application/json' }
-        : undefined,
-    });
+    res = await fetch(`${API_URL}${path}`, { ...options, headers });
   } catch {
     throw new ApiError(0, 'Cannot reach the server. Please try again.');
   }
 
   if (!res.ok) {
+    if (res.status === 401 && token) {
+      tokenStorage.clear();
+      window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+    }
     let message = 'Something went wrong.';
     try {
       const body = await res.json();
@@ -71,4 +85,18 @@ export const tasksApi = {
       body: JSON.stringify({ status }),
     }),
   remove: (id: string) => request<void>(`/tasks/${id}`, { method: 'DELETE' }),
+};
+
+export const authApi = {
+  register: (input: RegisterInput) =>
+    request<AuthResponse>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  login: (input: LoginInput) =>
+    request<AuthResponse>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  me: () => request<AuthUser>('/auth/me'),
 };
