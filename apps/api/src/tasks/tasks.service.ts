@@ -43,7 +43,7 @@ export class TasksService {
       }),
     };
 
-    const [data, total] = await this.prisma.$transaction([
+    const [data, total] = await Promise.all([
       this.prisma.task.findMany({
         where,
         orderBy: { [sortBy]: order },
