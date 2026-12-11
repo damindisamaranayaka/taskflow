@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { AuthGuard } from '@/components/AuthGuard';
 import TaskDetail from '@/components/TaskDetail';
 
 export default function TaskDetailPage() {
@@ -8,7 +9,9 @@ export default function TaskDetailPage() {
         <div className="min-h-screen bg-canvas" aria-busy="true" aria-label="Loading task" />
       }
     >
-      <TaskDetail />
+      <AuthGuard>
+        <TaskDetail />
+      </AuthGuard>
     </Suspense>
   );
 }

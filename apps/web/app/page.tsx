@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { AuthGuard } from '@/components/AuthGuard';
+import { useAuth } from '@/components/AuthProvider';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import FilterBar from '@/components/FilterBar';
 import Modal from '@/components/Modal';
@@ -25,7 +27,8 @@ const DEFAULT_FILTERS: TaskFilters = {
   order: 'desc',
 };
 
-export default function Home() {
+function Dashboard() {
+  const { user, logout } = useAuth();
   const [filters, setFilters] = useState<TaskFilters>(DEFAULT_FILTERS);
   const [editing, setEditing] = useState<Task | 'new' | null>(null);
   const [deleting, setDeleting] = useState<Task | null>(null);
@@ -56,7 +59,18 @@ export default function Home() {
 
   const handleSubmit = (input: TaskInput) => {
     if (editingTask) {
-      updateTask.mutate({ id: editingTask.id, input }, { onSuccess: closeForm });
+      updateTask.mutate(
+        { id: editingTask.id, input },
+        {
+          onSuccess: () => {
+            closeForm();
+            // Move to the tab of the new status if the task left the current tab.
+            if (filters.status && input.status && input.status !== filters.status) {
+              update({ status: input.status, page: 1 });
+            }
+          },
+        },
+      );
     } else {
       createTask.mutate(input, { onSuccess: closeForm });
     }
@@ -80,7 +94,17 @@ export default function Home() {
   return (
     <>
       <header className="bg-ink text-white">
-        <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 pb-16 pt-10 sm:flex-row sm:items-end sm:justify-between sm:px-6 sm:pb-20 sm:pt-12">
+        <div className="mx-auto flex w-full max-w-4xl items-center justify-end gap-3 px-4 pt-4 text-sm sm:px-6">
+          <span className="text-white/70">{user?.name}</span>
+          <button
+            onClick={logout}
+            className="cursor-pointer rounded-md border border-white/25 px-3 py-1 font-medium transition-colors hover:bg-white/10"
+          >
+            Log out
+          </button>
+        </div>
+
+        <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 pb-16 pt-6 sm:flex-row sm:items-end sm:justify-between sm:px-6 sm:pb-20 sm:pt-8">
           <div>
             <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
               TaskFlow
@@ -171,5 +195,13 @@ export default function Home() {
         onCancel={() => setDeleting(null)}
       />
     </>
+  );
+}
+
+export default function Home() {
+  return (
+    <AuthGuard>
+      <Dashboard />
+    </AuthGuard>
   );
 }
