@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { AuthGuard } from '@/components/AuthGuard';
 import { useAuth } from '@/components/AuthProvider';
 import ConfirmDialog from '@/components/ConfirmDialog';
@@ -95,7 +96,12 @@ function Dashboard() {
     <>
       <header className="bg-ink text-white">
         <div className="mx-auto flex w-full max-w-4xl items-center justify-end gap-3 px-4 pt-4 text-sm sm:px-6">
-          <span className="text-white/70">{user?.name}</span>
+        <Link
+          href="/profile"
+          className="text-white/70 underline-offset-4 transition-colors hover:text-white hover:underline"
+          >
+          {user?.name}
+        </Link>
           <button
             onClick={logout}
             className="cursor-pointer rounded-md border border-white/25 px-3 py-1 font-medium transition-colors hover:bg-white/10"
