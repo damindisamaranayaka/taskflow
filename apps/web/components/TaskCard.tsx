@@ -87,7 +87,7 @@ export default function TaskCard({ task, onToggle, onEdit, onDelete }: Props) {
         {due}
       </div>
 
-      <div className="flex shrink-0 gap-0.5 sm:opacity-0 sm:transition-opacity sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+      <div className="flex shrink-0 gap-0.5 sm:opacity-60 sm:transition-opacity sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
         <button
           type="button"
           onClick={() => onEdit(task)}
