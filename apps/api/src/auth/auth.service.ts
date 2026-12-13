@@ -53,14 +53,14 @@ export class AuthService {
     });
     return {
       accessToken,
-      user: { id: user.id, name: user.name, email: user.email },
+      user: { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt },
     };
   }
 
   async me(id: string) {
     const user = await this.prisma.user.findUnique({
     where: { id },
-    select: { id: true, name: true, email: true },
+    select: { id: true, name: true, email: true, createdAt: true },
     });
      if (!user) {
     throw new UnauthorizedException('User no longer exists');
