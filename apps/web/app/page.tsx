@@ -110,15 +110,15 @@ function Dashboard() {
           </button>
         </div>
 
-        <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 pb-16 pt-6 sm:flex-row sm:items-end sm:justify-between sm:px-6 sm:pb-20 sm:pt-8">
+        <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 pb-14 pt-3 sm:flex-row sm:items-end sm:justify-between sm:px-6 sm:pb-16 sm:pt-4">
           <div>
-            <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
+            <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
               TaskFlow
             </h1>
-            <p className="mt-2 text-white/70">Everything you need to get done.</p>
+            <p className="mt-1 text-white/70">Everything you need to get done.</p>
             <button
               onClick={() => setEditing('new')}
-              className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
+              className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
             >
               <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <path d="M10 4v12M4 10h12" />
