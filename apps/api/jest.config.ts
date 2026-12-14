@@ -17,7 +17,11 @@ const config: Config = {
   transform: {
     '^.+\\.(t|j)s$': 'ts-jest',
   },
-  moduleNameMapper: pathsToModuleNameMapper(paths, { prefix: '<rootDir>/' }),
+moduleNameMapper: {
+  // generated Prisma client imports './x.js' but the source file is 'x.ts'
+  '^(\\.{1,2}/.*)\\.js$': '$1',
+  ...pathsToModuleNameMapper(paths, { prefix: '<rootDir>/' }),
+},
   collectCoverageFrom: [
     'src/**/*.(t|j)s',
     'libs/**/*.(t|j)s',
