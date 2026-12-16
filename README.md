@@ -79,6 +79,32 @@ npm run dev
 ```
 Open http://localhost:3001 (use `localhost`, because the API only allows this origin through CORS).
 
+
+## Running from the repository root
+
+Run `npm install` once in the root folder (installs `concurrently` for the `dev` script), then:
+
+| Command | What it does |
+|---|---|
+| `npm run install:all` | Installs dependencies for both `apps/api` and `apps/web` |
+| `npm run dev` | Starts the API (http://localhost:4000) and the web app (http://localhost:3001) together |
+| `npm run build` | Builds the API and the web app |
+| `npm run lint` | Lints both apps |
+| `npm test` | Runs the API unit tests (Jest) |
+
+Before the first run, create the environment files from the examples
+(`apps/api/.env.example` → `apps/api/.env`, `apps/web/.env.example` → `apps/web/.env.local`)
+and run `npx prisma generate` and `npx prisma migrate deploy` in `apps/api`.
+
+You can also start the apps separately in two terminals:
+
+```bash
+cd apps/api && npm run start:dev
+cd apps/web && npm run dev
+```
+
+Open the app at `http://localhost:3001` (use `localhost`, because the API allows only this origin through CORS).
+
 ## Environment variables
 **`apps/api/.env`**
 | Variable | Description |
@@ -127,6 +153,7 @@ Error responses: `400` validation error, `401` missing or invalid token or wrong
 ## Testing
 - **Unit tests (Jest):** 19 tests for `AuthService` and `TasksService` with Prisma, bcrypt and JWT mocked. They cover duplicate registration, password hashing, invalid credentials, per-user data isolation, not-found handling, pagination, filters and clearing the due date.
 - **Manual testing:** all API endpoints (Postman) and UI flows (create, edit, delete, status change, filters, authentication, error and empty states, responsive layout).
+- **Code quality:** both apps are linted with `npm run lint` (ESLint for the web app, oxlint for the API).
 
 ## Development workflow
 - Feature branches merged into `main` through Pull Requests

@@ -10,15 +10,17 @@ import { UpdateTaskDto } from './dto/update-task.dto';
 export class TasksService {
   constructor(private readonly prisma: PrismaService) {}
 
+
   create(dto: CreateTaskDto, userId: string) {
-    return this.prisma.task.create({
-      data: {
-        ...dto,
-        dueDate: dto.dueDate ? new Date(dto.dueDate) : undefined,
-        userId,
-      },
-    });
-  }
+  const { dueDate, ...rest } = dto;
+  return this.prisma.task.create({
+    data: {
+      ...rest,
+      dueDate: dueDate ? new Date(dueDate) : undefined,
+      userId,
+    },
+  });
+}
 
   async findAll(query: QueryTasksDto, userId: string) {
     const {
@@ -67,21 +69,22 @@ export class TasksService {
     return task;
   }
 
-  async update(id: string, dto: UpdateTaskDto, userId: string) {
-    await this.findOne(id, userId);
-    return this.prisma.task.update({
-      where: { id },
-      data: {
-        ...dto,
-        dueDate:
-          dto.dueDate === null
-            ? null
-            : dto.dueDate
-              ? new Date(dto.dueDate)
-              : undefined,
-      },
-    });
-  }
+async update(id: string, dto: UpdateTaskDto, userId: string) {
+  await this.findOne(id, userId);
+  const { dueDate, ...rest } = dto;
+  return this.prisma.task.update({
+    where: { id },
+    data: {
+      ...rest,
+      dueDate:
+        dueDate === null
+          ? null
+          : dueDate
+            ? new Date(dueDate)
+            : undefined,
+    },
+  });
+}
 
   async updateStatus(id: string, dto: UpdateTaskStatusDto, userId: string) {
     await this.findOne(id, userId);

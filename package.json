@@ -1,0 +1,14 @@
+{
+  "name": "taskflow",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm run start:dev --prefix apps/api\" \"npm run dev --prefix apps/web\"",
+    "install:all": "npm install --prefix apps/api && npm install --prefix apps/web",
+    "build": "npm run build --prefix apps/api && npm run build --prefix apps/web",
+    "lint": "npm run lint --prefix apps/api && npm run lint --prefix apps/web",
+    "test": "npm test --prefix apps/api"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

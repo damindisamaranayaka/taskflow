@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import Link from 'next/link';
 import { AuthGuard } from '@/components/AuthGuard';
 import { useAuth } from '@/components/AuthProvider';
@@ -47,13 +47,14 @@ function Dashboard() {
     [],
   );
 
-  // After deleting the last task on a page, go back one page.
-  useEffect(() => {
+  // If the current page will become empty (its last task is removed),
+  // go back one page.
+  const stepBackIfLastOnPage = () => {
     const page = filters.page ?? 1;
-    if (data && data.data.length === 0 && page > 1) {
+    if (page > 1 && data?.data.length === 1) {
       update({ page: page - 1 });
     }
-  }, [data, filters.page, update]);
+  };
 
   const editingTask = editing && editing !== 'new' ? editing : undefined;
   const closeForm = () => setEditing(null);
@@ -78,14 +79,27 @@ function Dashboard() {
   };
 
   const handleToggle = (task: Task) =>
-    updateStatus.mutate({
-      id: task.id,
-      status: task.status === 'COMPLETED' ? 'PENDING' : 'COMPLETED',
-    });
+    updateStatus.mutate(
+      {
+        id: task.id,
+        status: task.status === 'COMPLETED' ? 'PENDING' : 'COMPLETED',
+      },
+      {
+        // In a status tab, toggling moves the task out of that tab.
+        onSuccess: () => {
+          if (filters.status) stepBackIfLastOnPage();
+        },
+      },
+    );
 
   const handleDelete = () => {
     if (!deleting) return;
-    deleteTask.mutate(deleting.id, { onSuccess: () => setDeleting(null) });
+    deleteTask.mutate(deleting.id, {
+      onSuccess: () => {
+        setDeleting(null);
+        stepBackIfLastOnPage();
+      },
+    });
   };
 
   const hasFilters = Boolean(filters.status || filters.priority || filters.search);
