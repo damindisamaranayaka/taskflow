@@ -5,6 +5,7 @@ A personal to-do management application. Users can register, log in and manage t
 
 ## Features
 - Register and log in (JWT authentication); every user only sees their own tasks
+- Change password from the profile page
 - Create, view, edit and delete tasks (title, description, status, priority, due date, created and updated dates)
 - Status tabs with live counts (All, Pending, In progress, Completed) and a quick status toggle
 - Search, priority filter, sorting and pagination
@@ -131,12 +132,14 @@ Base URL: `/api/v1`. All `/tasks` endpoints and `GET /auth/me` need the header `
 | POST | `/auth/register` | Create an account, returns a token |
 | POST | `/auth/login` | Log in, returns a token |
 | GET | `/auth/me` | Current user |
+| PATCH | `/auth/change-password` | Change the logged-in user's password |
 | POST | `/tasks` | Create a task |
 | GET | `/tasks` | List own tasks (query: `status`, `priority`, `search`, `sortBy`, `order`, `page`, `limit`) |
 | GET | `/tasks/:id` | Get one task |
 | PATCH | `/tasks/:id` | Update a task |
 | PATCH | `/tasks/:id/status` | Update only the status |
 | DELETE | `/tasks/:id` | Delete a task (204) |
+
 
 Error responses: `400` validation error, `401` missing or invalid token or wrong credentials, `404` task not found (also returned for other users' tasks), `409` email already registered.
 
@@ -151,7 +154,7 @@ Error responses: `400` validation error, `401` missing or invalid token or wrong
 | `apps/web` | `npm run build` | Production build |
 
 ## Testing
-- **Unit tests (Jest):** 19 tests for `AuthService` and `TasksService` with Prisma, bcrypt and JWT mocked. They cover duplicate registration, password hashing, invalid credentials, per-user data isolation, not-found handling, pagination, filters and clearing the due date.
+- **Unit tests (Jest):** 23 tests for `AuthService` and `TasksService` with Prisma, bcrypt and JWT mocked. They cover duplicate registration, password hashing, invalid credentials, per-user data isolation, not-found handling, pagination, filters and clearing the due date.
 - **Manual testing:** all API endpoints (Postman) and UI flows (create, edit, delete, status change, filters, authentication, error and empty states, responsive layout).
 - **Code quality:** both apps are linted with `npm run lint` (ESLint for the web app, oxlint for the API).
 
@@ -168,7 +171,7 @@ Error responses: `400` validation error, `401` missing or invalid token or wrong
 
 ## Known limitations and future improvements
 - End-to-end tests (automated tests of the full request flow) and CI
-- Edit profile and change password, refresh tokens
+- Edit profile, refresh tokens
 - Deployment
 
 ## Author
