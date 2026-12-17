@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { AuthGuard } from '@/components/AuthGuard';
 import { useAuth } from '@/components/AuthProvider';
 import { useTaskCounts } from '@/hooks/useTasks';
+import ChangePasswordForm from '@/components/ChangePasswordForm';
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-GB', {
@@ -76,6 +77,14 @@ function Profile() {
               Log out
             </button>
           </div>
+        </section>
+
+          <section className="mt-5 rounded-xl border border-line bg-panel p-5 sm:p-7">
+          <h2 className="font-display text-lg font-bold">Change password</h2>
+          <p className="mt-1 text-sm text-muted">
+            Use at least 8 characters. You stay logged in on this device.
+          </p>
+          <ChangePasswordForm />
         </section>
       </main>
     </>

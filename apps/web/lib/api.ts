@@ -99,4 +99,10 @@ export const authApi = {
       body: JSON.stringify(input),
     }),
   me: () => request<AuthUser>('/auth/me'),
+
+  changePassword: (input: { currentPassword: string; newPassword: string }) =>
+    request<{ message: string }>('/auth/change-password', {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    }),
 };
