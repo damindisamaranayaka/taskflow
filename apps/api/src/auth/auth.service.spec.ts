@@ -1,4 +1,8 @@
-import { ConflictException, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import * as bcrypt from 'bcryptjs';
@@ -14,8 +18,9 @@ describe('AuthService', () => {
   let service: AuthService;
 
   const prisma = {
-    user: { findUnique: jest.fn(), create: jest.fn() },
+    user: { findUnique: jest.fn(), create: jest.fn(), update: jest.fn() },
   };
+
   const jwt = { signAsync: jest.fn() };
 
   const user = {
@@ -136,6 +141,58 @@ describe('AuthService', () => {
       prisma.user.findUnique.mockResolvedValue(null);
 
       await expect(service.me('missing')).rejects.toThrow(UnauthorizedException);
+    });
+  });
+  
+
+    describe('changePassword', () => {
+    const dto = { currentPassword: 'old-password', newPassword: 'new-password1' };
+
+    it('rejects when the user no longer exists', async () => {
+      prisma.user.findUnique.mockResolvedValue(null);
+
+      await expect(service.changePassword('missing', dto)).rejects.toThrow(
+        UnauthorizedException,
+      );
+    });
+
+    it('rejects a wrong current password', async () => {
+      prisma.user.findUnique.mockResolvedValue(user);
+      compareMock.mockResolvedValue(false);
+
+      await expect(service.changePassword('user-1', dto)).rejects.toThrow(
+        BadRequestException,
+      );
+      expect(prisma.user.update).not.toHaveBeenCalled();
+    });
+
+    it('rejects a new password that is the same as the current one', async () => {
+      prisma.user.findUnique.mockResolvedValue(user);
+      compareMock.mockResolvedValue(true);
+
+      await expect(
+        service.changePassword('user-1', {
+          currentPassword: 'same-password1',
+          newPassword: 'same-password1',
+        }),
+      ).rejects.toThrow(BadRequestException);
+      expect(hashMock).not.toHaveBeenCalled();
+    });
+
+    it('hashes and saves the new password', async () => {
+      prisma.user.findUnique.mockResolvedValue(user);
+      compareMock.mockResolvedValue(true);
+      hashMock.mockResolvedValue('new-hash');
+      prisma.user.update.mockResolvedValue(user);
+
+      const result = await service.changePassword('user-1', dto);
+
+      expect(hashMock).toHaveBeenCalledWith('new-password1', 10);
+      expect(prisma.user.update).toHaveBeenCalledWith({
+        where: { id: 'user-1' },
+        data: { password: 'new-hash' },
+      });
+      expect(result).toEqual({ message: 'Password changed successfully' });
     });
   });
 });
