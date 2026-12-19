@@ -1,3 +1,6 @@
+import Logo from '@/components/Logo';
+import ThemeToggle from '@/components/ThemeToggle';
+
 interface Props {
   title: string;
   subtitle: string;
@@ -8,7 +11,10 @@ interface Props {
 export default function AuthShell({ title, subtitle, footer, children }: Props) {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-10">
-      <p className="font-display text-3xl font-bold tracking-tight">TaskFlow</p>
+      <div className="flex items-center justify-between">
+        <Logo size={36} />
+        <ThemeToggle />
+      </div>
       <div className="mt-6 rounded-xl border border-line bg-panel p-6 sm:p-7">
         <h1 className="font-display text-xl font-semibold">{title}</h1>
         <p className="mt-1 text-sm text-muted">{subtitle}</p>

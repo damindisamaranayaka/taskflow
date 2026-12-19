@@ -1,25 +1,61 @@
 @import "tailwindcss";
 
-@theme {
-  --color-canvas: #f2f4f9;
-  --color-panel: #ffffff;
-  --color-ink: #172033;
-  --color-muted: #5f6b85;
-  --color-line: #e0e5ef;
-  --color-accent: #2748d4;
-  --color-accent-soft: #e7ecff;
-  --color-doing: #2748d4;
-  --color-done: #14935f;
-  --color-low: #6b7fa3;
-  --color-medium: #d48806;
-  --color-high: #d6335a;
+:root {
+  --canvas: #f2f4f9;
+  --panel: #ffffff;
+  --ink: #172033;
+  --muted: #5f6b85;
+  --line: #e0e5ef;
+  --accent: #2748d4;
+  --accent-soft: #e7ecff;
+  --doing: #2748d4;
+  --done: #14935f;
+  --low: #6b7fa3;
+  --medium: #d48806;
+  --high: #d6335a;
+  --hero: #172033;
+  --dots: #c9d1e3;
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: #0e1424;
+  --panel: #161f33;
+  --ink: #e8ecf8;
+  --muted: #9aa6c4;
+  --line: #2a3550;
+  --accent: #5578f5;
+  --accent-soft: #1f2a52;
+  --doing: #6f8cff;
+  --done: #34c38a;
+  --low: #8b9bc0;
+  --medium: #f0a830;
+  --high: #ff6b8a;
+  --hero: #0b1020;
+  --dots: #222d47;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-doing: var(--doing);
+  --color-done: var(--done);
+  --color-low: var(--low);
+  --color-medium: var(--medium);
+  --color-high: var(--high);
+  --color-hero: var(--hero);
   --font-display: var(--font-bricolage), system-ui, sans-serif;
 }
 
 body {
-  background-color: var(--color-canvas);
-  background-image: radial-gradient(circle, #c9d1e3 1px, transparent 1.2px);
+  background-color: var(--canvas);
+  background-image: radial-gradient(circle, var(--dots) 1px, transparent 1.2px);
   background-size: 20px 20px;
-  color: var(--color-ink);
+  color: var(--ink);
   font-family: var(--font-figtree), system-ui, sans-serif;
 }

@@ -27,7 +27,7 @@ const schema = z
 type FormValues = z.infer<typeof schema>;
 
 const inputClass =
-  'mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none focus:border-accent';
+  'mt-1 w-full rounded-lg border border-line bg-panel px-3 py-2 text-sm outline-none focus:border-accent';
 
 export default function ChangePasswordForm() {
   const {
@@ -87,7 +87,7 @@ export default function ChangePasswordForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="cursor-pointer rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="cursor-pointer rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? 'Saving...' : 'Change password'}
         </button>

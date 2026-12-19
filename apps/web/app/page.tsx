@@ -20,6 +20,8 @@ import {
   useUpdateTaskStatus,
 } from '@/hooks/useTasks';
 import type { Task, TaskFilters, TaskInput } from '@/types/task';
+import Logo from '@/components/Logo';
+import ThemeToggle from '@/components/ThemeToggle';
 
 const DEFAULT_FILTERS: TaskFilters = {
   page: 1,
@@ -108,8 +110,10 @@ function Dashboard() {
 
   return (
     <>
-      <header className="bg-ink text-white">
+
+        <header className="bg-hero text-white">
         <div className="mx-auto flex w-full max-w-4xl items-center justify-end gap-3 px-4 pt-4 text-sm sm:px-6">
+          <ThemeToggle onDark />
         <Link
           href="/profile"
           className="text-white/70 underline-offset-4 transition-colors hover:text-white hover:underline"
@@ -126,13 +130,13 @@ function Dashboard() {
 
         <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 pb-14 pt-3 sm:flex-row sm:items-end sm:justify-between sm:px-6 sm:pb-16 sm:pt-4">
           <div>
-            <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
-              TaskFlow
+          <h1>
+          <Logo size={44} onDark />
             </h1>
             <p className="mt-1 text-white/70">Everything you need to get done.</p>
             <button
               onClick={() => setEditing('new')}
-              className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
+              className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-hero transition-colors hover:bg-white/90"
             >
               <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <path d="M10 4v12M4 10h12" />

@@ -32,7 +32,7 @@ function Profile() {
 
   return (
     <>
-      <header className="bg-ink text-white">
+      <header className="bg-hero text-white">
         <div className="mx-auto w-full max-w-4xl px-4 pb-16 pt-8 sm:px-6 sm:pb-20">
           <Link
             href="/"
